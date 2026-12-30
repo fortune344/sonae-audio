@@ -871,8 +871,10 @@ export default function App() {
           </div>
         </section>
 
-        {/* 08 · FICHE TECHNIQUE, COMPARATIF & PRÉCOMMANDE */}
-        <section id="specs" className="specs-section">
+      </main>
+
+      {/* 08 · FICHE TECHNIQUE, COMPARATIF & PRÉCOMMANDE (outside .scroll-content stacking context so it glides over mobile 48svh stage) */}
+      <section id="specs" className="specs-section">
           <div className="specs-container">
             <div className="eyebrow">08 · Ingénierie &amp; Spécifications</div>
             <h2 className="chapter-title" style={{ maxWidth: 680 }}>
@@ -1016,8 +1018,7 @@ export default function App() {
               </div>
             </footer>
           </div>
-        </section>
-      </main>
+      </section>
 
       {/* Preorder Interactive Modal */}
       {preorderOpen && (
