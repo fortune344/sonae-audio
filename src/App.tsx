@@ -209,11 +209,11 @@ export default function App() {
       if (ch === 0) {
         // Chapter 0: Full Screen Hero + Oversized Type behind product
         const p = sectionProgress(secHero);
-        camPos = [0, 0.14 - p * 0.06, 4.1 - p * 0.15];
+        camPos = [0, 0.08 - p * 0.04, 4.78 - p * 0.14];
         modelRotY = -0.32 + p * 0.45;
-        modelRotX = 0.06;
+        modelRotX = 0.05;
         modelPosX = 0;
-        modelPosY = 0.04;
+        modelPosY = 0.14;
       } else if (ch === 1) {
         // Chapter 1: 3GS — Flat 2D Image -> 3D Gaussian Splats -> Solid PBR Mesh
         const p = sectionProgress(secMorph);
@@ -261,33 +261,33 @@ export default function App() {
         // Explode opens smoothly on entry and stays open through the chapter
         explode = p < 0.12 ? p / 0.12 : p > 0.88 ? (1 - p) / 0.12 : 1.0;
         showHotspots = explode > 0.45;
-        camPos = [0.32, 0.26, 4.95];
-        camTarget = [0.05, 0.04, 0];
+        camPos = [0.28, 0.20, 5.65];
+        camTarget = [0.05, 0.02, 0];
         camFov = 35;
-        modelRotY = -0.46 + (p - 0.5) * 0.45;
-        modelRotX = 0.14;
-        modelPosX = 0.38;
-        modelPosY = 0.02;
+        modelRotY = -0.46 + (p - 0.5) * 0.42;
+        modelRotX = 0.13;
+        modelPosX = 0.32;
+        modelPosY = 0.04;
       } else if (ch === 5) {
         // Chapter 5: Wave Shader + Live Web Audio (Spring automatically reassembles!)
         const p = sectionProgress(secWave);
         explode = 0.0;
         waveOpacity = 1.0;
-        camPos = [0, 0.1, 4.35];
+        camPos = [0, 0.08, 4.55];
         camTarget = [0, 0.0, 0];
         camFov = 35;
-        modelRotY = -0.25 + p * 0.65;
+        modelRotY = -0.32 + p * 0.65;
         modelRotX = 0.05;
-        modelPosX = 0.0;
-        modelPosY = 0.08;
+        modelPosX = 0.62;
+        modelPosY = 0.06;
       } else if (ch === 6) {
         // Chapter 6: Color Configurator
         const p = sectionProgress(secConfig);
-        camPos = [0, 0.14, 4.0];
-        modelRotY = -0.48 + p * 0.45;
+        camPos = [0, 0.10, 4.55];
+        modelRotY = -0.52 + p * 0.45;
         modelRotX = 0.08;
-        modelPosX = 0.72;
-        modelPosY = 0.02;
+        modelPosX = 0.68;
+        modelPosY = 0.04;
       } else {
         // Chapter 7: Specs & Preorder
         camPos = [0, 0.25, 4.6];
@@ -756,8 +756,8 @@ export default function App() {
 
         {/* 06 · WAVE SHADER & SIGNATURE ACOUSTIQUE */}
         <section id="wave" className="chapter">
-          <div className="chapter-inner" style={{ justifyContent: "flex-end" }}>
-            <div className="glass-card align-center" style={{ maxWidth: 560, textAlign: "left" }}>
+          <div className="chapter-inner" style={{ justifyContent: "center" }}>
+            <div className="glass-card align-left" style={{ maxWidth: 440 }}>
               <div className="eyebrow">06 · Wave Shader GLSL · Web Audio</div>
               <h2 className="chapter-title">Visualisez l&apos;onde sonore en temps réel.</h2>
               <p className="chapter-desc">

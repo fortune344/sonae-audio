@@ -362,10 +362,15 @@ export class HeadphoneScene {
       if (!orig) return;
       const matName = orig.name || "";
 
+      const isRecolorable =
+        matName === "Black" ||
+        matName === "Black_Soft" ||
+        matName === "Leather" ||
+        matName === "Foam";
       const phys = new THREE.MeshPhysicalMaterial({
         name: matName,
         color: orig.color ? orig.color.clone() : new THREE.Color(0xffffff),
-        map: orig.map || null,
+        map: isRecolorable ? null : (orig.map || null),
         normalMap: orig.normalMap || null,
         normalScale: orig.normalScale ? orig.normalScale.clone() : new THREE.Vector2(1, 1),
         roughnessMap: orig.roughnessMap || null,
