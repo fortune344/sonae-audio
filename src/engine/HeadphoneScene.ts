@@ -161,7 +161,7 @@ export class HeadphoneScene {
     this.onHotspotsUpdate = opts.onHotspotsUpdate;
     this.onProgress = opts.onProgress;
     this.onReady = opts.onReady;
-    this.isMobile = window.innerWidth < 768;
+    this.isMobile = window.innerWidth <= 768;
 
     // Renderer
     this.renderer = new THREE.WebGLRenderer({
@@ -169,7 +169,7 @@ export class HeadphoneScene {
       alpha: true,
       powerPreference: "high-performance"
     });
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, this.isMobile ? 1.5 : 2));
     this.renderer.setSize(this.container.clientWidth, this.container.clientHeight);
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
     this.renderer.toneMappingExposure = 1.18;
@@ -588,7 +588,7 @@ export class HeadphoneScene {
       }
     });
 
-    const TARGET_POINTS = this.isMobile ? 10500 : 16500;
+    const TARGET_POINTS = this.isMobile ? 8500 : 16500;
     const pos3D = new Float32Array(TARGET_POINTS * 3);
     const pos2D = new Float32Array(TARGET_POINTS * 3);
     const colors = new Float32Array(TARGET_POINTS * 3);
@@ -1038,15 +1038,16 @@ export class HeadphoneScene {
 
   private handleResize = () => {
     if (this.disposed) return;
-    this.isMobile = window.innerWidth < 768;
+    this.isMobile = window.innerWidth <= 768;
+    const dpr = Math.min(window.devicePixelRatio, this.isMobile ? 1.5 : 2);
     const w = this.container.clientWidth;
     const h = Math.max(1, this.container.clientHeight);
     this.camera.aspect = w / h;
     this.camera.updateProjectionMatrix();
     this.renderer.setSize(w, h);
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    this.renderer.setPixelRatio(dpr);
     if (this.splatMat) {
-      this.splatMat.uniforms.uPixelRatio.value = Math.min(window.devicePixelRatio, 2);
+      this.splatMat.uniforms.uPixelRatio.value = dpr;
     }
   };
 
@@ -1093,11 +1094,12 @@ export class HeadphoneScene {
     const showDrivers = safeExplode > 0.08;
     for (const d of this.internalDrivers) d.visible = showDrivers;
 
+    const explodeScale = this.isMobile ? 0.72 : 1.0;
     for (const part of this.explodableParts) {
       part.mesh.position.set(
-        part.restPos.x + part.explodeDelta.x * safeExplode,
-        part.restPos.y + part.explodeDelta.y * safeExplode,
-        part.restPos.z + part.explodeDelta.z * safeExplode
+        part.restPos.x + part.explodeDelta.x * safeExplode * explodeScale,
+        part.restPos.y + part.explodeDelta.y * safeExplode * explodeScale,
+        part.restPos.z + part.explodeDelta.z * safeExplode * explodeScale
       );
     }
 
@@ -1157,23 +1159,46 @@ export class HeadphoneScene {
       }
     }
 
-    // 5. Smooth Camera + Model Choreography (Scroll Scrub + Macro Zoom + Mobile Framing)
-    const mobileScaleZ = this.isMobile ? 1.38 : 1.0;
-    const targetCamPos = new THREE.Vector3(
-      this.state.camPos[0] * (this.isMobile ? 0.65 : 1.0),
-      this.state.camPos[1],
-      this.state.camPos[2] * mobileScaleZ
-    );
-    const targetCamLook = new THREE.Vector3(
-      this.state.camTarget[0] * (this.isMobile ? 0.5 : 1.0),
-      this.state.camTarget[1],
-      this.state.camTarget[2]
-    );
+    // 5. Smooth Camera + Model Choreography (Scroll Scrub + Macro Zoom + Dedicated Mobile 48svh Framing)
+    let targetCamPos: THREE.Vector3;
+    let targetCamLook: THREE.Vector3;
+    let desiredFov = this.state.camFov;
+
+    if (this.isMobile) {
+      const ch = this.state.chapter;
+      if (ch === 3) {
+        // Macro Zoom on mobile: keep exact detail target, slight pull-back for 48svh aspect
+        const look = new THREE.Vector3(...this.state.camTarget);
+        const pos = new THREE.Vector3(...this.state.camPos);
+        const offset = pos.clone().sub(look).multiplyScalar(1.22);
+        targetCamPos = look.clone().add(offset);
+        targetCamLook = look;
+        desiredFov = this.state.camFov + 3;
+      } else if (ch === 4) {
+        // Exploded View on mobile: entire 20-piece spread fits cleanly inside 360-393px width
+        targetCamPos = new THREE.Vector3(0.16, 0.16, 6.85);
+        targetCamLook = new THREE.Vector3(0, -0.02, 0);
+        desiredFov = 36;
+      } else if (ch === 1) {
+        // 3GS Morph on mobile: full 2D photo frame + splats + scan ring framed with margin
+        targetCamPos = new THREE.Vector3(0, 0.04, 5.75);
+        targetCamLook = new THREE.Vector3(0, -0.04, 0);
+        desiredFov = 35;
+      } else {
+        // Hero, 360°, Wave, Configurator: full headphone centered cleanly below compact mobile header
+        targetCamPos = new THREE.Vector3(0, 0.08, 5.25);
+        targetCamLook = new THREE.Vector3(0, -0.04, 0);
+        desiredFov = 34;
+      }
+    } else {
+      targetCamPos = new THREE.Vector3(...this.state.camPos);
+      targetCamLook = new THREE.Vector3(...this.state.camTarget);
+    }
 
     const smooth = Math.min(1, dt * 6.0);
     this.camPosCurrent.lerp(targetCamPos, smooth);
     this.camTargetCurrent.lerp(targetCamLook, smooth);
-    this.camFovCurrent += (this.state.camFov - this.camFovCurrent) * smooth;
+    this.camFovCurrent += (desiredFov - this.camFovCurrent) * smooth;
 
     if (Math.abs(this.camera.fov - this.camFovCurrent) > 0.02) {
       this.camera.fov = this.camFovCurrent;
@@ -1201,7 +1226,8 @@ export class HeadphoneScene {
     this.modelRotYCurrent += (this.state.modelRotY - this.modelRotYCurrent) * smooth;
     this.modelRotXCurrent += (this.state.modelRotX - this.modelRotXCurrent) * smooth;
     this.modelPosXCurrent += (this.state.modelPosX * (this.isMobile ? 0.0 : 1.0) - this.modelPosXCurrent) * smooth;
-    this.modelPosYCurrent += (this.state.modelPosY - this.modelPosYCurrent) * smooth;
+    const targetModelY = this.isMobile ? (this.state.chapter === 3 ? 0.0 : -0.10) : this.state.modelPosY;
+    this.modelPosYCurrent += (targetModelY - this.modelPosYCurrent) * smooth;
 
     this.modelPivot.rotation.y = this.modelRotYCurrent + this.dragRotOffsetY + this.pointerX * 0.08 * parallaxAmt;
     this.modelPivot.rotation.x = this.modelRotXCurrent + this.pointerY * 0.05 * parallaxAmt;

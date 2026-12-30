@@ -63,6 +63,7 @@ export default function App() {
   const [loadPct, setLoadPct] = useState(0);
   const [ready, setReady] = useState(false);
   const [activeChapter, setActiveChapter] = useState(0);
+  const [scrollPct, setScrollPct] = useState(0);
   const [theme, setTheme] = useState<ColorTheme>(COLOR_THEMES[0]);
 
   // Interactive effect controls
@@ -182,13 +183,22 @@ export default function App() {
       }
       setActiveChapter(ch);
 
+      const totalScrollable = Math.max(1, document.body.scrollHeight - vh);
+      setScrollPct(Math.max(0, Math.min(100, (scrollY / totalScrollable) * 100)));
+
       // Oversized typography subtle depth parallax behind the 3D headphone
       if (oversizedRef.current) {
-        const heroFade = Math.max(0.14, 1 - Math.max(0, scrollY / (vh * 1.4)) * 0.72);
-        const shiftY = -Math.min(120, scrollY * 0.06);
-        const scale = 1 + Math.min(0.12, scrollY / (vh * 8));
-        oversizedRef.current.style.opacity = ch === 7 ? "0.08" : String(heroFade);
-        oversizedRef.current.style.transform = `translate3d(0, ${shiftY.toFixed(1)}px, 0) scale(${scale.toFixed(3)})`;
+        const mobileView = window.innerWidth <= 768;
+        if (mobileView) {
+          oversizedRef.current.style.opacity = ch === 7 ? "0" : ch === 0 ? "1" : "0.42";
+          oversizedRef.current.style.transform = "translate3d(0, 0, 0) scale(1)";
+        } else {
+          const heroFade = Math.max(0.14, 1 - Math.max(0, scrollY / (vh * 1.4)) * 0.72);
+          const shiftY = -Math.min(120, scrollY * 0.06);
+          const scale = 1 + Math.min(0.12, scrollY / (vh * 8));
+          oversizedRef.current.style.opacity = ch === 7 ? "0.08" : String(heroFade);
+          oversizedRef.current.style.transform = `translate3d(0, ${shiftY.toFixed(1)}px, 0) scale(${scale.toFixed(3)})`;
+        }
       }
 
       // Default neutral state
@@ -432,6 +442,11 @@ export default function App() {
 
       {/* Z-2: Live 3D PBR WebGL Canvas */}
       <div ref={canvasHostRef} className="webgl-stage" aria-label="Modèle 3D interactif du casque SONÆ S1" />
+
+      {/* Mobile-only 2px studio divider & chapter progress line at 48svh */}
+      <div className="mobile-stage-progress" aria-hidden="true">
+        <div className="mobile-stage-progress-fill" style={{ width: `${scrollPct.toFixed(1)}%` }} />
+      </div>
 
       {/* Z-3: Macro Optical Depth-of-Field Vignette */}
       <div className={`macro-dof-overlay ${isMacroActive ? "active" : ""}`} aria-hidden="true">
@@ -723,6 +738,22 @@ export default function App() {
                     )}
                   </button>
                 </div>
+              </div>
+
+              {/* Mobile-friendly quick selector pills synced with the 3D Hotspot pins */}
+              <div className="mobile-hotspot-pills" role="tablist" aria-label="Composants du casque">
+                {HOTSPOTS.map((hs) => (
+                  <button
+                    key={hs.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={selectedHotspot.id === hs.id}
+                    className={`pill-btn ${selectedHotspot.id === hs.id ? "active" : ""}`}
+                    onClick={() => setSelectedHotspot(hs)}
+                  >
+                    {hs.label.split(" ")[0]}
+                  </button>
+                ))}
               </div>
 
               {/* Active 3D Hotspot Technical Card */}

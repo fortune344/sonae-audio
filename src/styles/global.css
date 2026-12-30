@@ -1042,6 +1042,15 @@ a {
 .align-right { align-self: flex-end; }
 .align-center { align-self: center; text-align: center; }
 
+/* Mobile-only elements hidden on desktop */
+.mobile-stage-progress {
+  display: none;
+}
+
+.mobile-hotspot-pills {
+  display: none;
+}
+
 /* ==================== RESPONSIVE MOBILE (390x844 & 360x800) ==================== */
 @media (max-width: 900px) {
   .nav-links {
@@ -1052,69 +1061,400 @@ a {
   }
 }
 
-@media (max-width: 640px) {
-  .top-nav {
-    padding: 0.85rem 1rem;
+@media (max-width: 768px) {
+  /* === TOP FIXED 3D STUDIO THEATER (48svh) ===
+     Opaque backdrop + Oversized Type + WebGL Canvas + Hotspots strictly confined
+     to the upper 48svh so scrolling text NEVER mixes with or overlaps the 3D headphone. */
+  .studio-backdrop {
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: auto;
+    height: 48svh;
+    z-index: 12;
+    background:
+      radial-gradient(circle at 50% 54%, var(--bg-glow) 0%, transparent 62%),
+      linear-gradient(180deg, var(--bg) 0%, var(--bg-deep) 100%);
+    border-bottom: 1px solid var(--border);
   }
-  .nav-logo {
-    font-size: 1.08rem;
+
+  .oversized-layer {
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: auto;
+    height: 48svh;
+    z-index: 13;
+    padding-top: 44px;
   }
-  .nav-cta {
-    padding: 0.5rem 0.92rem;
-    font-size: 0.72rem;
+
+  .oversized-word {
+    font-size: clamp(4.1rem, 23vw, 6.2rem);
+    letter-spacing: -0.03em;
+    color: var(--oversized);
+    -webkit-text-stroke: 1.2px var(--oversized-stroke);
   }
-  .chapter {
-    padding: 5.2rem 1rem 3.8rem;
+
+  .oversized-sub {
+    font-size: 0.56rem;
+    letter-spacing: 0.28em;
+    margin-top: 0.35rem;
+    opacity: 0.58;
   }
-  .glass-card {
-    max-width: 100%;
-    padding: 1.15rem;
-    border-radius: 16px;
+
+  .webgl-stage {
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: auto;
+    height: 48svh;
+    z-index: 14;
   }
-  .align-right {
-    align-self: flex-start;
+
+  .macro-dof-overlay {
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: auto;
+    height: 48svh;
+    z-index: 15;
   }
-  .hero-bottom {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 1rem;
+
+  .macro-reticle {
+    width: 185px;
+    height: 185px;
   }
-  .hero-metrics {
-    width: 100%;
-    justify-content: space-between;
-    gap: 0.75rem;
+
+  .hotspots-layer {
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: auto;
+    height: 48svh;
+    z-index: 16;
+    overflow: hidden;
   }
-  .metric-item {
-    text-align: left;
+
+  .hotspot-dot {
+    width: 26px;
+    height: 26px;
+    margin-left: -13px;
+    margin-top: -13px;
   }
-  .metric-val {
-    font-size: 1.2rem;
+
+  .hotspot-dot-core {
+    width: 6px;
+    height: 6px;
   }
-  .scroll-rail {
-    right: 0.45rem;
-    gap: 0.48rem;
-  }
-  .floating-palette {
-    left: 1rem;
-    bottom: 0.85rem;
-    padding: 0.35rem 0.5rem;
-  }
-  .floating-swatch {
-    width: 15px;
-    height: 15px;
-  }
+
   .hotspot-tag {
     display: none;
   }
-  .specs-grid {
-    grid-template-columns: 1fr;
+
+  .mobile-stage-progress {
+    display: block;
+    position: fixed;
+    top: calc(48svh - 2px);
+    left: 0;
+    right: 0;
+    height: 2px;
+    z-index: 17;
+    background: rgba(255, 255, 255, 0.08);
+    pointer-events: none;
   }
-  .compare-table th,
-  .compare-table td {
-    padding: 0.75rem 0.7rem;
+
+  .mobile-stage-progress-fill {
+    height: 100%;
+    background: var(--accent);
+    transition: width 0.12s linear;
+  }
+
+  /* Compact studio header */
+  .top-nav {
+    padding: 0.7rem 1rem;
+    background: linear-gradient(180deg, rgba(5, 6, 9, 0.88) 0%, rgba(5, 6, 9, 0) 100%);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+
+  .nav-logo {
+    font-size: 1.02rem;
+  }
+
+  .nav-cta {
+    padding: 0.44rem 0.86rem;
+    font-size: 0.68rem;
+  }
+
+  /* Remove overlapping floating chrome on mobile */
+  .floating-palette,
+  .scroll-rail {
+    display: none;
+  }
+
+  /* === BOTTOM DEDICATED OPAQUE EDITORIAL PANEL (48svh -> 100svh) === */
+  .scroll-content {
+    z-index: 10;
+    pointer-events: auto;
+  }
+
+  .chapter,
+  .chapter-tall {
+    min-height: 100svh;
+    padding: 48svh 0 0 0;
+    justify-content: flex-start;
+  }
+
+  .chapter-inner {
+    background: var(--bg-deep);
+    min-height: 52svh;
+    width: 100%;
+    padding: 1.25rem 1.1rem calc(2rem + env(safe-area-inset-bottom));
+    justify-content: flex-start !important;
+    gap: 0.85rem;
+    pointer-events: auto;
+  }
+
+  .glass-card {
+    background: transparent;
+    border: none;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    border-radius: 0;
+    padding: 0;
+    max-width: 100% !important;
+    width: 100%;
+  }
+
+  .align-right,
+  .align-left,
+  .align-center {
+    align-self: stretch;
+    text-align: left;
+  }
+
+  /* Single-line crisp mono eyebrows — never wrap onto 2 lines */
+  .eyebrow {
+    font-size: 0.64rem;
+    letter-spacing: 0.12em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
+    margin-bottom: 0.5rem;
+  }
+
+  .eyebrow::before {
+    width: 12px;
+    flex-shrink: 0;
+  }
+
+  .chapter-title {
+    font-size: clamp(1.38rem, 6vw, 1.72rem);
+    line-height: 1.12;
+    margin-bottom: 0.55rem;
+  }
+
+  .chapter-desc {
+    font-size: 0.84rem;
+    line-height: 1.52;
+  }
+
+  /* Mobile Hero layout strictly inside bottom opaque sheet */
+  .hero-chapter {
+    min-height: 100svh;
+  }
+
+  .hero-top {
+    padding-top: 0;
+  }
+
+  .hero-badge {
+    padding: 0.3rem 0.7rem;
+    font-size: 0.64rem;
+    letter-spacing: 0.1em;
+    background: rgba(255, 255, 255, 0.04);
+    backdrop-filter: none;
+  }
+
+  .hero-bottom {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 1rem;
+  }
+
+  .hero-headline {
+    max-width: 100%;
+  }
+
+  .hero-headline h1 {
+    font-size: clamp(1.52rem, 6.8vw, 1.95rem);
+    line-height: 1.08;
+    margin-bottom: 0.45rem;
+  }
+
+  .hero-headline p {
+    font-size: 0.84rem;
+    line-height: 1.48;
+  }
+
+  .hero-actions {
+    margin-top: 0.85rem;
+    gap: 0.55rem;
+  }
+
+  .btn-primary {
+    padding: 0.68rem 1.15rem;
     font-size: 0.78rem;
   }
-  .oversized-word {
-    font-size: clamp(4.8rem, 25vw, 9rem);
+
+  .btn-ghost {
+    padding: 0.66rem 1rem;
+    font-size: 0.76rem;
+    backdrop-filter: none;
+  }
+
+  .hero-metrics {
+    width: 100%;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--border);
+  }
+
+  .metric-item {
+    text-align: left;
+  }
+
+  .metric-val {
+    font-size: 1.12rem;
+  }
+
+  .metric-lbl {
+    font-size: 0.58rem;
+    letter-spacing: 0.09em;
+  }
+
+  /* Compact pills, sliders, swatches & hotspot sheet */
+  .pill-row {
+    gap: 0.4rem;
+    margin-top: 0.8rem;
+  }
+
+  .pill-btn {
+    padding: 0.42rem 0.74rem;
+    font-size: 0.66rem;
+  }
+
+  .morph-slider-wrap {
+    margin-top: 0.8rem;
+  }
+
+  .morph-slider-labels {
+    font-size: 0.62rem;
+  }
+
+  .mobile-hotspot-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.38rem;
+    margin-top: 0.75rem;
+  }
+
+  .hotspot-detail-card {
+    background: rgba(255, 255, 255, 0.03);
+    backdrop-filter: none;
+    border-radius: 14px;
+    padding: 0.9rem 1rem;
+    margin-top: 0.65rem;
+    max-width: 100%;
+    box-shadow: none;
+  }
+
+  .hotspot-specs {
+    margin-top: 0.55rem;
+    gap: 0.35rem;
+  }
+
+  .hotspot-spec-chip {
+    font-size: 0.62rem;
+    padding: 0.22rem 0.52rem;
+  }
+
+  .swatch-grid {
+    gap: 0.5rem;
+    margin-top: 0.85rem;
+  }
+
+  .swatch-btn {
+    padding: 0.38rem 0.72rem 0.38rem 0.4rem;
+    gap: 0.45rem;
+  }
+
+  .swatch-circle {
+    width: 18px;
+    height: 18px;
+  }
+
+  .swatch-label {
+    font-size: 0.74rem;
+  }
+
+  /* === SPECS, COMPARISON, PREORDER & FOOTER: FULL-SCREEN SOLID SHEET OVER TOP STAGE === */
+  .specs-section {
+    z-index: 25;
+    background: var(--bg-deep);
+    padding: 4.5rem 1.1rem calc(2.75rem + env(safe-area-inset-bottom));
+    border-top: 1px solid var(--border);
+  }
+
+  .specs-grid {
+    grid-template-columns: 1fr;
+    gap: 0.85rem;
+    margin-top: 1.5rem;
+  }
+
+  .spec-card {
+    padding: 1.15rem;
+    border-radius: 14px;
+  }
+
+  .spec-num {
+    font-size: 1.45rem;
+  }
+
+  .compare-wrap {
+    margin-top: 2rem;
+    border-radius: 16px;
+    overflow-x: auto;
+  }
+
+  .compare-table th,
+  .compare-table td {
+    padding: 0.72rem 0.68rem;
+    font-size: 0.75rem;
+  }
+
+  .preorder-banner {
+    margin-top: 2rem;
+    padding: 1.4rem 1.15rem;
+    border-radius: 18px;
+    gap: 1.1rem;
+  }
+
+  .preorder-price {
+    font-size: 1.75rem;
+  }
+
+  .site-footer {
+    margin-top: 2.5rem;
+    padding-top: 1.4rem;
+    font-size: 0.74rem;
+    gap: 0.65rem;
+  }
+
+  .footer-credits {
+    font-size: 0.64rem;
+    line-height: 1.5;
   }
 }
