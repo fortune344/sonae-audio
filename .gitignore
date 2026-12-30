@@ -1,0 +1,6 @@
+node_modules
+dist
+assets-raw
+qc
+.DS_Store
+*.log
